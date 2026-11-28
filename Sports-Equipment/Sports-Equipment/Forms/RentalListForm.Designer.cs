@@ -1,4 +1,4 @@
-﻿namespace Sports_Equipment
+namespace Sports_Equipment
 {
     partial class RentalListForm
     {
@@ -31,6 +31,7 @@
             DataGridViewRentals = new DataGridView();
             ButtonAdd = new Button();
             ButtonDelete = new Button();
+            ButtonReturn = new Button();
             ((System.ComponentModel.ISupportInitialize)DataGridViewRentals).BeginInit();
             SuspendLayout();
             // 
@@ -43,12 +44,12 @@
             DataGridViewRentals.Name = "DataGridViewRentals";
             DataGridViewRentals.ReadOnly = true;
             DataGridViewRentals.RowHeadersWidth = 51;
-            DataGridViewRentals.Size = new Size(501, 213);
+            DataGridViewRentals.Size = new Size(746, 270);
             DataGridViewRentals.TabIndex = 0;
             // 
             // ButtonAdd
             // 
-            ButtonAdd.Location = new Point(27, 384);
+            ButtonAdd.Location = new Point(27, 350);
             ButtonAdd.Name = "ButtonAdd";
             ButtonAdd.Size = new Size(164, 41);
             ButtonAdd.TabIndex = 1;
@@ -58,19 +59,30 @@
             // 
             // ButtonDelete
             // 
-            ButtonDelete.Location = new Point(224, 384);
+            ButtonDelete.Location = new Point(397, 350);
             ButtonDelete.Name = "ButtonDelete";
             ButtonDelete.Size = new Size(153, 44);
-            ButtonDelete.TabIndex = 2;
+            ButtonDelete.TabIndex = 3;
             ButtonDelete.Text = "Удалить";
             ButtonDelete.UseVisualStyleBackColor = true;
             ButtonDelete.Click += ButtonDelete_Click;
+            //
+            // ButtonReturn
+            //
+            ButtonReturn.Location = new Point(210, 350);
+            ButtonReturn.Name = "ButtonReturn";
+            ButtonReturn.Size = new Size(164, 44);
+            ButtonReturn.TabIndex = 2;
+            ButtonReturn.Text = "Оформить возврат";
+            ButtonReturn.UseVisualStyleBackColor = true;
+            ButtonReturn.Click += ButtonReturn_Click;
             // 
             // RentalListForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(800, 430);
+            Controls.Add(ButtonReturn);
             Controls.Add(ButtonDelete);
             Controls.Add(ButtonAdd);
             Controls.Add(DataGridViewRentals);
@@ -85,5 +97,6 @@
         private DataGridView DataGridViewRentals;
         private Button ButtonAdd;
         private Button ButtonDelete;
+        private Button ButtonReturn;
     }
 }

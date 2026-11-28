@@ -1,29 +1,30 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 using System.Windows.Forms;
 using Sports_Equipment.Entities;
 using Sports_Equipment.Repositories;
+using Sports_Equipment.Services;
 
 namespace Sports_Equipment.Forms
 {
     public partial class TariffEditForm : Form
     {
-        private readonly ITariffRepository _tariffRepository; // Внедрение репозитория через конструктор
-        private int? _tariffId; // Хранит ID редактируемой записи. Если null — создается новая запись.
+        private readonly ITariffRepository _tariffRepository;
+        private int? _tariffId;
 
         public TariffEditForm(ITariffRepository tariffRepository)
         {
             InitializeComponent();
             _tariffRepository = tariffRepository ?? throw new ArgumentNullException(nameof(tariffRepository));
+
+            ComboBoxBillingPeriod.Items.AddRange(new object[]
+            {
+                "Почасовой (цена за 1 час)",
+                "Посуточный (цена за 1 сутки)"
+            });
+            ComboBoxBillingPeriod.SelectedIndex = -1;
         }
 
-        public int TariffId // Свойство для передачи ID из формы списка при редактировании.
+        public int TariffId
         {
             set
             {
@@ -32,13 +33,24 @@ namespace Sports_Equipment.Forms
             }
         }
 
-        private void LoadTariffData(int id) // Загрузка данных тарифа в поля формы при редактировании.
+        private void LoadTariffData(int id)
         {
             var tariff = _tariffRepository.ReadTariffById(id);
-            if (tariff != null)
+            if (tariff is null)
+                return;
+
+            NumericUpDownPrice.Value = Math.Min(NumericUpDownPrice.Maximum, Math.Max(NumericUpDownPrice.Minimum, tariff.Price));
+
+            if (RentalCostCalculator.TryGetTariffDetails(tariff.Name, out var period, out var title))
             {
+                ComboBoxBillingPeriod.SelectedIndex = period == TariffBillingPeriod.Hourly ? 0 : 1;
+                TextBoxName.Text = title;
+            }
+            else
+            {
+                // Для старых тарифов без указания периода пользователь должен выбрать его вручную.
                 TextBoxName.Text = tariff.Name;
-                NumericUpDownPrice.Value = tariff.Price;
+                ComboBoxBillingPeriod.SelectedIndex = -1;
             }
         }
 
@@ -46,25 +58,24 @@ namespace Sports_Equipment.Forms
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(TextBoxName.Text)) // Валидация
-                {
-                    throw new Exception("Название тарифа не может быть пустым!");
-                }
+                if (string.IsNullOrWhiteSpace(TextBoxName.Text))
+                    throw new InvalidOperationException("Название тарифа не может быть пустым!");
 
-                int currentId = _tariffId ?? 0; // Если _tariffId == null (создание), передаем 0. Иначе передаем реальный ID.
-                var tariff = Tariff.CreateEntity(currentId, TextBoxName.Text, NumericUpDownPrice.Value); // Создаем сущность через статический метод
+                if (ComboBoxBillingPeriod.SelectedIndex < 0)
+                    throw new InvalidOperationException("Выберите период тарификации: почасовой или посуточный.");
 
-                // Вызываем Update или Create в зависимости от режима работы формы
+                var period = ComboBoxBillingPeriod.SelectedIndex == 0
+                    ? TariffBillingPeriod.Hourly
+                    : TariffBillingPeriod.Daily;
+                var storedName = RentalCostCalculator.FormatTariffName(TextBoxName.Text, period);
+                var tariff = Tariff.CreateEntity(_tariffId ?? 0, storedName, NumericUpDownPrice.Value);
+
                 if (_tariffId.HasValue)
-                {
                     _tariffRepository.UpdateTariff(tariff);
-                }
                 else
-                {
                     _tariffRepository.CreateTariff(tariff);
-                }
 
-                this.DialogResult = DialogResult.OK;
+                DialogResult = DialogResult.OK;
                 Close();
             }
             catch (Exception ex)
@@ -75,7 +86,7 @@ namespace Sports_Equipment.Forms
 
         private void ButtonCancel_Click(object? sender, EventArgs e)
         {
-            this.DialogResult = DialogResult.Cancel;
+            DialogResult = DialogResult.Cancel;
             Close();
         }
     }

@@ -1,4 +1,4 @@
-﻿namespace Sports_Equipment.Forms
+namespace Sports_Equipment.Forms
 {
     partial class TariffEditForm
     {
@@ -34,6 +34,8 @@
             NumericUpDownPrice = new NumericUpDown();
             ButtonSave = new Button();
             ButtonCancel = new Button();
+            label3 = new Label();
+            ComboBoxBillingPeriod = new ComboBox();
             ((System.ComponentModel.ISupportInitialize)NumericUpDownPrice).BeginInit();
             SuspendLayout();
             // 
@@ -49,23 +51,24 @@
             // TextBoxName
             // 
             TextBoxName.Location = new Point(168, 24);
+            TextBoxName.MaxLength = 85;
             TextBoxName.Name = "TextBoxName";
-            TextBoxName.Size = new Size(125, 27);
+            TextBoxName.Size = new Size(250, 27);
             TextBoxName.TabIndex = 1;
             // 
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(49, 79);
+            label2.Location = new Point(34, 79);
             label2.Name = "label2";
-            label2.Size = new Size(48, 20);
+            label2.Size = new Size(205, 20);
             label2.TabIndex = 2;
-            label2.Text = "Цена:";
+            label2.Text = "Цена за предмет за период:";
             // 
             // NumericUpDownPrice
             // 
             NumericUpDownPrice.DecimalPlaces = 2;
-            NumericUpDownPrice.Location = new Point(168, 77);
+            NumericUpDownPrice.Location = new Point(288, 79);
             NumericUpDownPrice.Maximum = new decimal(new int[] { 100000, 0, 0, 0 });
             NumericUpDownPrice.Name = "NumericUpDownPrice";
             NumericUpDownPrice.Size = new Size(150, 27);
@@ -76,7 +79,7 @@
             ButtonSave.Location = new Point(20, 388);
             ButtonSave.Name = "ButtonSave";
             ButtonSave.Size = new Size(117, 38);
-            ButtonSave.TabIndex = 4;
+            ButtonSave.TabIndex = 5;
             ButtonSave.Text = "Сохранить";
             ButtonSave.UseVisualStyleBackColor = true;
             ButtonSave.Click += ButtonSave_Click;
@@ -86,16 +89,36 @@
             ButtonCancel.Location = new Point(172, 388);
             ButtonCancel.Name = "ButtonCancel";
             ButtonCancel.Size = new Size(121, 38);
-            ButtonCancel.TabIndex = 5;
+            ButtonCancel.TabIndex = 6;
             ButtonCancel.Text = "Отмена";
             ButtonCancel.UseVisualStyleBackColor = true;
             ButtonCancel.Click += ButtonCancel_Click;
+            // 
+            // label3
+            // 
+            label3.AutoSize = true;
+            label3.Location = new Point(34, 137);
+            label3.Name = "label3";
+            label3.Size = new Size(120, 20);
+            label3.TabIndex = 6;
+            label3.Text = "Период тарифа:";
+            // 
+            // ComboBoxBillingPeriod
+            // 
+            ComboBoxBillingPeriod.DropDownStyle = ComboBoxStyle.DropDownList;
+            ComboBoxBillingPeriod.FormattingEnabled = true;
+            ComboBoxBillingPeriod.Location = new Point(168, 134);
+            ComboBoxBillingPeriod.Name = "ComboBoxBillingPeriod";
+            ComboBoxBillingPeriod.Size = new Size(250, 28);
+            ComboBoxBillingPeriod.TabIndex = 4;
             // 
             // TariffEditForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(ComboBoxBillingPeriod);
+            Controls.Add(label3);
             Controls.Add(ButtonCancel);
             Controls.Add(ButtonSave);
             Controls.Add(NumericUpDownPrice);
@@ -117,5 +140,7 @@
         private NumericUpDown NumericUpDownPrice;
         private Button ButtonSave;
         private Button ButtonCancel;
+        private Label label3;
+        private ComboBox ComboBoxBillingPeriod;
     }
 }
