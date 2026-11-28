@@ -1,4 +1,4 @@
-﻿namespace Sports_Equipment.Forms
+namespace Sports_Equipment.Forms
 {
     partial class RentalAddForm
     {
@@ -65,7 +65,7 @@
             label3.Name = "label3";
             label3.Size = new Size(100, 20);
             label3.TabIndex = 2;
-            label3.Text = "Дата выдачи:";
+            label3.Text = "Дата и время выдачи:";
             // 
             // ComboBoxClient
             // 
@@ -87,6 +87,9 @@
             // 
             // DateTimePickerIssue
             // 
+            DateTimePickerIssue.Format = DateTimePickerFormat.Custom;
+            DateTimePickerIssue.CustomFormat = "dd.MM.yyyy HH:mm:ss";
+            DateTimePickerIssue.ShowUpDown = true;
             DateTimePickerIssue.Location = new Point(417, 74);
             DateTimePickerIssue.Name = "DateTimePickerIssue";
             DateTimePickerIssue.Size = new Size(250, 27);

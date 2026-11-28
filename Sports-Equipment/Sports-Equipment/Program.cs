@@ -1,8 +1,12 @@
-using Unity;
-using Unity.Lifetime;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Serilog;
+using Sports_Equipment.Data;
+using Sports_Equipment.Forms;
 using Sports_Equipment.Repositories;
 using Sports_Equipment.Repositories.Implementations;
-using Sports_Equipment.Forms;
+using Unity;
+using Unity.Lifetime;
 
 namespace Sports_Equipment
 {
@@ -13,21 +17,57 @@ namespace Sports_Equipment
         {
             ApplicationConfiguration.Initialize();
 
-            // Создаем контейнер и просим его выдать главную форму
-            Application.Run(CreateContainer().Resolve<MainForm>());
+            var loggerFactory = CreateLoggerFactory();
+            using var container = CreateContainer(loggerFactory);
+            var applicationLogger = loggerFactory.CreateLogger("Application");
+
+            try
+            {
+                Application.Run(container.Resolve<MainForm>());
+                applicationLogger.LogInformation("РџСЂРёР»РѕР¶РµРЅРёРµ Р·Р°РІРµСЂС€РёР»Рѕ СЂР°Р±РѕС‚Сѓ.");
+            }
+            catch (Exception ex)
+            {
+                applicationLogger.LogCritical(ex, "РљСЂРёС‚РёС‡РµСЃРєР°СЏ РѕС€РёР±РєР° РїСЂРёР»РѕР¶РµРЅРёСЏ.");
+                MessageBox.Show(
+                    ex.Message,
+                    "РћС€РёР±РєР° РїСЂРёР»РѕР¶РµРЅРёСЏ",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
 
-        private static IUnityContainer CreateContainer()
+        private static UnityContainer CreateContainer(ILoggerFactory loggerFactory)
         {
             var container = new UnityContainer();
 
-            // Регистрация зависимостей (Интерфейс -> Класс-заглушка(реализация))
+            // РљРѕРЅС‚РµРєСЃС‚ Рё СЂРµРїРѕР·РёС‚РѕСЂРёРё СЂРµРіРёСЃС‚СЂРёСЂСѓСЋС‚СЃСЏ РІ IoC-РєРѕРЅС‚РµР№РЅРµСЂРµ.
+            container.RegisterType<DataContext>(new TransientLifetimeManager());
             container.RegisterType<IClientRepository, ClientRepository>(new TransientLifetimeManager());
             container.RegisterType<ITariffRepository, TariffRepository>(new TransientLifetimeManager());
             container.RegisterType<IInventoryItemRepository, InventoryItemRepository>(new TransientLifetimeManager());
             container.RegisterType<IRentalRepository, RentalRepository>(new TransientLifetimeManager());
 
+            // ILogger<T> СЃРѕР·РґР°С‘С‚СЃСЏ С‡РµСЂРµР· РѕР±С‰РёР№ LoggerFactory.
+            container.RegisterInstance<ILoggerFactory>(loggerFactory);
+            container.RegisterType(typeof(ILogger<>), typeof(Logger<>), new TransientLifetimeManager());
+
             return container;
+        }
+
+        private static ILoggerFactory CreateLoggerFactory()
+        {
+            var configuration = new ConfigurationBuilder()
+                .SetBasePath(AppContext.BaseDirectory)
+                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
+                .Build();
+
+            var serilogLogger = new LoggerConfiguration()
+                .ReadFrom.Configuration(configuration)
+                .CreateLogger();
+
+            return LoggerFactory.Create(loggingBuilder =>
+                loggingBuilder.AddSerilog(serilogLogger, dispose: true));
         }
     }
 }

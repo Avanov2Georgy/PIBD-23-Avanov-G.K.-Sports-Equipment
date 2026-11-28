@@ -34,7 +34,7 @@ namespace Sports_Equipment
 
         private void LoadList()
         {
-            DataGridViewTariffs.DataSource = _tariffRepository.ReadTariffs(); // Привязываем данные из репозитория (заглушки) к таблице
+            DataGridViewTariffs.DataSource = _tariffRepository.ReadTariffs(); 
 
             // Скрываем колонку Id (первичный ключ)
             if (DataGridViewTariffs.Columns["Id"] != null)
