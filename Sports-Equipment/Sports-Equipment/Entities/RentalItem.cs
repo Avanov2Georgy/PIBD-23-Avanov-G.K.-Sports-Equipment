@@ -1,16 +1,32 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Sports_Equipment.Entities
 {
+    [Table("RentalItem")]
     public class RentalItem
     {
+        // Пустой конструктор используется Entity Framework Core при материализации сущностей.
+        public RentalItem() { }
+
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; private set; }
-        public int RentalId { get; private set; }  // Внешний ключ на сущность Rental
-        public int InventoryItemId { get; private set; }  // Внешний ключ на сущность InventoryItem
+
+        [Required]
+        public int RentalId { get; private set; }
+
+        [Browsable(false)]
+        [ForeignKey(nameof(RentalId))]
+        public Rental Rental { get; private set; } = null!;
+
+        [Required]
+        public int InventoryItemId { get; private set; }
+
+        [Browsable(false)]
+        [ForeignKey(nameof(InventoryItemId))]
+        public InventoryItem InventoryItem { get; private set; } = null!;
 
         public static RentalItem CreateEntity(int id, int rentalId, int inventoryItemId)
         {

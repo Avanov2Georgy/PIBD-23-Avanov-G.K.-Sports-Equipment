@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -36,6 +36,9 @@ namespace Sports_Equipment.Forms
 
         private void RentalAddForm_Load(object? sender, EventArgs e)
         {
+            // Для почасового тарифа важно сохранить также время выдачи.
+            DateTimePickerIssue.Value = DateTime.Now;
+
             // 1. Заполняем ComboBox клиентов
             ComboBoxClient.DataSource = _clientRepository.ReadClients();
             ComboBoxClient.DisplayMember = "FullName";
@@ -102,14 +105,14 @@ namespace Sports_Equipment.Forms
                 if (rentalItems.Count == 0)
                     throw new Exception("Выберите инвентарь в таблице.");
 
-                // Создаем операцию
-                // TotalCost пока ставим 0 
+                // Создаем незакрытую выдачу. Итоговая стоимость будет рассчитана
+                // по выбранному тарифу и фактическому времени при оформлении возврата.
                 var rental = Rental.CreateEntity(0, clientId, tariffId, issueDate, null, 0);
 
                 // Прикрепляем список инвентаря к операции
                 rental.SetRentalItems(rentalItems);
 
-                // Сохраняем (пока в заглушку)
+                
                 _rentalRepository.CreateRental(rental);
 
                 MessageBox.Show("Выдача успешно оформлена!", "Успех", MessageBoxButtons.OK, MessageBoxIcon.Information);

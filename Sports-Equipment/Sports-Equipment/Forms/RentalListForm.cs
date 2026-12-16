@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System;
 using System.Windows.Forms;
+using Sports_Equipment.Entities;
 using Sports_Equipment.Forms;
 using Sports_Equipment.Repositories;
 using Unity;
@@ -15,17 +9,17 @@ namespace Sports_Equipment
 {
     public partial class RentalListForm : Form
     {
-        private readonly IUnityContainer _container; // IoC-контейнер для создания формы добавления выдачи
-        private readonly IRentalRepository _rentalRepository;  // Репозиторий операций
+        private readonly IUnityContainer _container;
+        private readonly IRentalRepository _rentalRepository;
 
-        // Конструктор с внедрением зависимостей.
         public RentalListForm(IUnityContainer container, IRentalRepository rentalRepository)
         {
             InitializeComponent();
             _container = container ?? throw new ArgumentNullException(nameof(container));
             _rentalRepository = rentalRepository ?? throw new ArgumentNullException(nameof(rentalRepository));
 
-            this.Load += RentalListForm_Load; // Программная привязка события загрузки
+            DataGridViewRentals.CellFormatting += DataGridViewRentals_CellFormatting;
+            Load += RentalListForm_Load;
         }
 
         private void RentalListForm_Load(object? sender, EventArgs e)
@@ -33,37 +27,115 @@ namespace Sports_Equipment
             LoadList();
         }
 
-        private void LoadList() // Обновление данных в таблице из репозитория.
+        private void LoadList()
         {
             DataGridViewRentals.DataSource = _rentalRepository.ReadRentals();
 
-            // Скрываем служебные колонки (Id и внешние ключи), чтобы пользователь видел только понятные данные
-            if (DataGridViewRentals.Columns["Id"] != null) DataGridViewRentals.Columns["Id"].Visible = false;
-            if (DataGridViewRentals.Columns["ClientId"] != null) DataGridViewRentals.Columns["ClientId"].Visible = false;
-            if (DataGridViewRentals.Columns["TariffId"] != null) DataGridViewRentals.Columns["TariffId"].Visible = false;
-            if (DataGridViewRentals.Columns["RentalItems"] != null) DataGridViewRentals.Columns["RentalItems"].Visible = false;
+            if (DataGridViewRentals.Columns[nameof(Rental.Id)] is not null)
+                DataGridViewRentals.Columns[nameof(Rental.Id)].Visible = false;
+            if (DataGridViewRentals.Columns[nameof(Rental.ClientId)] is not null)
+                DataGridViewRentals.Columns[nameof(Rental.ClientId)].Visible = false;
+            if (DataGridViewRentals.Columns[nameof(Rental.TariffId)] is not null)
+                DataGridViewRentals.Columns[nameof(Rental.TariffId)].Visible = false;
+            if (DataGridViewRentals.Columns[nameof(Rental.RentalItems)] is not null)
+                DataGridViewRentals.Columns[nameof(Rental.RentalItems)].Visible = false;
         }
 
-        private void ButtonAdd_Click(object? sender, EventArgs e) //форма добавления
+        // Пока инвентарь находится у клиента, итоговая стоимость ещё не зафиксирована.
+        // После оформления возврата показывается рассчитанная сумма.
+        private static void DataGridViewRentals_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
         {
-            _container.Resolve<RentalAddForm>().ShowDialog(); // Контейнер сам создаст RentalAddForm и внедрит в неё все 4 репозитория
-            LoadList(); // Обновляем список после закрытия формы
+            if (sender is not DataGridView grid || e.RowIndex < 0 || e.ColumnIndex < 0)
+                return;
+
+            var columnName = grid.Columns[e.ColumnIndex].DataPropertyName;
+            if (string.IsNullOrEmpty(columnName))
+                columnName = grid.Columns[e.ColumnIndex].Name;
+
+            if (columnName == nameof(Rental.TotalCost)
+                && grid.Rows[e.RowIndex].DataBoundItem is Rental rental)
+            {
+                e.Value = rental.ReturnDate.HasValue ? $"{rental.TotalCost:N2} ₽" : "—";
+                e.FormattingApplied = true;
+            }
         }
 
-        private void ButtonDelete_Click(object sender, EventArgs e)
+        private void ButtonAdd_Click(object? sender, EventArgs e)
         {
-            if (DataGridViewRentals.SelectedRows.Count < 1)
+            using var form = _container.Resolve<RentalAddForm>();
+            form.ShowDialog(this);
+            LoadList();
+        }
+
+        private void ButtonReturn_Click(object? sender, EventArgs e)
+        {
+            var selectedRow = DataGridViewRentals.SelectedRows.Count > 0
+                ? DataGridViewRentals.SelectedRows[0]
+                : DataGridViewRentals.CurrentRow;
+
+            if (selectedRow?.DataBoundItem is not Rental selectedRental)
+            {
+                MessageBox.Show(
+                    "Пожалуйста, выберите выдачу для оформления возврата.",
+                    "Возврат инвентаря",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (selectedRental.ReturnDate.HasValue)
+            {
+                MessageBox.Show(
+                    "Возврат по выбранной выдаче уже оформлен.",
+                    "Возврат инвентаря",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
+            using var returnForm = new RentalReturnForm(selectedRental.IssueDate, selectedRental.TariffName);
+            if (returnForm.ShowDialog(this) != DialogResult.OK)
+                return;
+
+            try
+            {
+                var totalCost = _rentalRepository.ReturnRental(selectedRental.Id, returnForm.ReturnDate);
+                MessageBox.Show(
+                    $"Возврат успешно оформлен.\nИтоговая стоимость проката: {totalCost:N2} руб.",
+                    "Возврат оформлен",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                LoadList();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Ошибка при оформлении возврата", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void ButtonDelete_Click(object? sender, EventArgs e)
+        {
+            var selectedRow = DataGridViewRentals.SelectedRows.Count > 0
+                ? DataGridViewRentals.SelectedRows[0]
+                : DataGridViewRentals.CurrentRow;
+
+            if (selectedRow?.DataBoundItem is not Rental selectedRental)
             {
                 MessageBox.Show("Пожалуйста, выберите выдачу для удаления.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            int id = Convert.ToInt32(DataGridViewRentals.SelectedRows[0].Cells["Id"].Value);
-
             if (MessageBox.Show("Вы уверены, что хотите удалить эту выдачу?", "Удаление", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
-                _rentalRepository.DeleteRental(id);
-                LoadList();
+                try
+                {
+                    _rentalRepository.DeleteRental(selectedRental.Id);
+                    LoadList();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message, "Ошибка при удалении", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
     }

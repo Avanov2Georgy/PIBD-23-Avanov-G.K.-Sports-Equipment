@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
 using Sports_Equipment.Entities;
 
 namespace Sports_Equipment.Repositories
@@ -7,6 +8,7 @@ namespace Sports_Equipment.Repositories
     {
         IEnumerable<Rental> ReadRentals();
         void CreateRental(Rental rental);
+        decimal ReturnRental(int id, DateTime returnDate);
         void DeleteRental(int id);
     }
 }
