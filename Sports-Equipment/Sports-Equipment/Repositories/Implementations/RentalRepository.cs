@@ -86,6 +86,35 @@ namespace Sports_Equipment.Repositories.Implementations
             }
         }
 
+        /// <summary>
+        /// Возвращает выдачи вместе с клиентами, тарифами и строками RentalItem
+        /// для построения отчетов. Сущности загружаются без отслеживания изменений.
+        /// </summary>
+        public IEnumerable<Rental> ReadRentalsForReports()
+        {
+            try
+            {
+                var rentals = _context.Rentals
+                    .AsNoTracking()
+                    .Include(rental => rental.Client)
+                    .Include(rental => rental.Tariff)
+                    .Include(rental => rental.RentalItems)
+                        .ThenInclude(rentalItem => rentalItem.InventoryItem)
+                    .OrderBy(rental => rental.IssueDate)
+                    .ToList();
+
+                _logger.LogInformation(
+                    "Данные выдач для отчетов успешно получены. Количество выдач: {Count}.",
+                    rentals.Count);
+                return rentals;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ошибка при получении данных выдач для отчетов.");
+                throw;
+            }
+        }
+
         public decimal ReturnRental(int id, DateTime returnDate)
         {
             try

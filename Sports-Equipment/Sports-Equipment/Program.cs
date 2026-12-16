@@ -5,6 +5,7 @@ using Sports_Equipment.Data;
 using Sports_Equipment.Forms;
 using Sports_Equipment.Repositories;
 using Sports_Equipment.Repositories.Implementations;
+using Sports_Equipment.Reports.Services;
 using Unity;
 using Unity.Lifetime;
 
@@ -47,6 +48,14 @@ namespace Sports_Equipment
             container.RegisterType<ITariffRepository, TariffRepository>(new TransientLifetimeManager());
             container.RegisterType<IInventoryItemRepository, InventoryItemRepository>(new TransientLifetimeManager());
             container.RegisterType<IRentalRepository, RentalRepository>(new TransientLifetimeManager());
+
+            // Сервисы отчетов и формы отчетов также создаются через IoC-контейнер.
+            container.RegisterType<DictionaryWordReport>(new TransientLifetimeManager());
+            container.RegisterType<InventoryOperationsExcelReport>(new TransientLifetimeManager());
+            container.RegisterType<DailyRentalPdfReport>(new TransientLifetimeManager());
+            container.RegisterType<DictionaryWordReportForm>(new TransientLifetimeManager());
+            container.RegisterType<InventoryOperationsExcelReportForm>(new TransientLifetimeManager());
+            container.RegisterType<DailyRentalPdfReportForm>(new TransientLifetimeManager());
 
             // ILogger<T> создаётся через общий LoggerFactory.
             container.RegisterInstance<ILoggerFactory>(loggerFactory);

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -20,6 +20,20 @@ namespace Sports_Equipment.Forms
         {
             InitializeComponent();
             _container = container ?? throw new ArgumentNullException(nameof(container));
+
+            // Пункты отчетов добавляются программно, чтобы не изменять существующую разметку формы.
+            ReportsToolStripMenuItem.DropDownItems.Add(
+                "Справочники в Word",
+                null,
+                (_, _) => _container.Resolve<DictionaryWordReportForm>().ShowDialog(this));
+            ReportsToolStripMenuItem.DropDownItems.Add(
+                "Выдачи и возвраты в Excel",
+                null,
+                (_, _) => _container.Resolve<InventoryOperationsExcelReportForm>().ShowDialog(this));
+            ReportsToolStripMenuItem.DropDownItems.Add(
+                "Диаграмма выдач в PDF",
+                null,
+                (_, _) => _container.Resolve<DailyRentalPdfReportForm>().ShowDialog(this));
         }
 
         // Клик по меню "Клиенты"
